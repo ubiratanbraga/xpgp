@@ -1,10 +1,34 @@
 // Application constants
 export const CONSTANTS = {
     // Key generation defaults
-    DEFAULT_ALGORITHM: 'ecc',
+    DEFAULT_ALGORITHM: 'ecdsa-p384',
     DEFAULT_EXPIRATION: 63072000, // 2 years in seconds
-    DEFAULT_CURVE: 'curve25519',
+    DEFAULT_CURVE: 'nistP384',
     DEFAULT_RSA_BITS: 2048,
+
+    // Supported key algorithms
+    ALGORITHMS: {
+        'ecdsa-p384': {
+            type: 'ecc',
+            curve: 'nistP384',
+            label: 'ECDSA P-384 (NIST P-384)'
+        },
+        'ecc': {
+            type: 'ecc',
+            curve: 'curve25519',
+            label: 'ECC (Curve25519)'
+        },
+        'rsa2048': {
+            type: 'rsa',
+            rsaBits: 2048,
+            label: 'RSA 2048-bit'
+        },
+        'rsa4096': {
+            type: 'rsa',
+            rsaBits: 4096,
+            label: 'RSA 4096-bit'
+        }
+    },
     
     // Validation rules
     MIN_PASSPHRASE_LENGTH: 8,

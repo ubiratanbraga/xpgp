@@ -26,10 +26,12 @@ export class KeyManager {
     async generateKeyPair(userInfo, advancedConfig = null) {
         try {
             const config = advancedConfig || this.advancedConfig;
+            const algorithmSpec = CONSTANTS.ALGORITHMS[config.algorithm] ||
+                CONSTANTS.ALGORITHMS[CONSTANTS.DEFAULT_ALGORITHM];
             
             // Build key generation options
             const keyOptions = {
-                type: config.algorithm === 'ecc' ? 'ecc' : 'rsa',
+                type: algorithmSpec.type,
                 userIDs: [{ 
                     name: userInfo.name, 
                     email: userInfo.email, 
@@ -40,10 +42,10 @@ export class KeyManager {
             };
             
             // Set algorithm-specific options
-            if (config.algorithm === 'ecc') {
-                keyOptions.curve = CONSTANTS.DEFAULT_CURVE;
+            if (algorithmSpec.type === 'ecc') {
+                keyOptions.curve = config.curve || algorithmSpec.curve || CONSTANTS.DEFAULT_CURVE;
             } else {
-                keyOptions.rsaBits = config.keySize || CONSTANTS.DEFAULT_RSA_BITS;
+                keyOptions.rsaBits = config.keySize || algorithmSpec.rsaBits || CONSTANTS.DEFAULT_RSA_BITS;
             }
             
             // Set expiration
@@ -68,7 +70,7 @@ export class KeyManager {
                 metadata: {
                     keyId: publicKeyObj.getKeyIDs()[0].toHex().toUpperCase(),
                     fingerprint: publicKeyObj.getFingerprint(),
-                    algorithm: config.algorithm.toUpperCase(),
+                    algorithm: this.getKeyAlgorithm(publicKeyObj),
                     created: publicKeyObj.getCreationTime(),
                     userIds: publicKeyObj.getUserIDs()
                 }
@@ -241,13 +243,12 @@ export class KeyManager {
     // Helper method to extract metadata from OpenPGP key
     extractKeyMetadata(key) {
         try {
-            const primaryUser = key.getPrimaryUser();
             const userIds = key.getUserIDs();
             
             return {
                 keyId: key.getKeyID().toHex().toUpperCase(),
                 fingerprint: key.getFingerprint().toUpperCase(),
-                algorithm: key.getAlgorithmInfo().algorithm,
+                algorithm: this.getKeyAlgorithm(key),
                 created: key.getCreationTime(),
                 userIds: userIds
             };
@@ -266,16 +267,29 @@ export class KeyManager {
     // Helper method to determine key algorithm
     getKeyAlgorithm(keyObj) {
         try {
-            const primaryKey = keyObj.getPrimaryKey();
-            const algorithm = primaryKey.getAlgorithmInfo();
+            const info = keyObj.getAlgorithmInfo();
             
-            if (algorithm.algorithm === 'rsaEncryptSign' || algorithm.algorithm === 'rsa') {
-                return `RSA${algorithm.bits || ''}`;
-            } else if (algorithm.curve) {
-                return 'ECC';
-            } else {
-                return 'UNKNOWN';
+            if (info.algorithm === 'rsaEncryptSign' || info.algorithm === 'rsa' || info.algorithm === 'rsaEncrypt' || info.algorithm === 'rsaSign') {
+                return info.bits ? `RSA ${info.bits}-bit` : 'RSA';
             }
+
+            if (info.algorithm === 'ecdsa') {
+                if (info.curve === 'nistP384') {
+                    return 'ECDSA P-384 (NIST P-384)';
+                }
+                return info.curve ? `ECDSA (${info.curve})` : 'ECDSA';
+            }
+
+            if (info.algorithm === 'eddsaLegacy' || info.algorithm === 'ed25519' ||
+                info.curve === 'ed25519Legacy' || info.curve === 'curve25519Legacy') {
+                return 'ECC (Curve25519)';
+            }
+
+            if (info.curve) {
+                return `ECC (${info.curve})`;
+            }
+
+            return info.algorithm ? info.algorithm.toUpperCase() : 'UNKNOWN';
         } catch (error) {
             console.warn('Could not determine key algorithm:', error);
             return 'UNKNOWN';

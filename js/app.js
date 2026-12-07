@@ -8,6 +8,7 @@ import { FileUtils } from './utils/fileUtils.js'; // Add this import
 import { Validation } from './utils/validation.js';
 import { Formatting } from './utils/formatting.js';
 import { Clipboard } from './utils/clipboard.js';
+import { CONSTANTS } from './utils/constants.js';
 
 class PGPApp {
     constructor() {
@@ -37,9 +38,9 @@ class PGPApp {
             encryptMode: 'text', // 'text' or 'file'
             selectedFile: null,
             advancedConfig: {
-                algorithm: 'ecc',
+                algorithm: CONSTANTS.DEFAULT_ALGORITHM,
                 keySize: null,
-                expiration: 63072000, // 2 years
+                expiration: CONSTANTS.DEFAULT_EXPIRATION,
                 usage: {
                     sign: true,
                     encrypt: true,
@@ -513,8 +514,10 @@ class PGPApp {
 
     // Advanced options handlers
     handleAlgorithmChange(event) {
-        this.state.advancedConfig.algorithm = event.target.value;
-        console.log('Algorithm changed to:', event.target.value);
+        const selected = event.target.value;
+        this.state.advancedConfig.algorithm = selected;
+        this.state.advancedConfig.keySize = CONSTANTS.ALGORITHMS[selected]?.rsaBits || null;
+        console.log('Algorithm changed to:', selected, 'keySize:', this.state.advancedConfig.keySize);
     }
 
     handleExpirationChange(event) {
@@ -864,12 +867,7 @@ updateCopyButtonState(buttonId, state) {
     }
 
     getAlgorithmDisplayText(algorithm) {
-        switch (algorithm) {
-            case 'ecc': return 'ECC (Curve25519)';
-            case 'rsa2048': return 'RSA 2048-bit';
-            case 'rsa4096': return 'RSA 4096-bit';
-            default: return 'ECC (Curve25519)';
-        }
+        return CONSTANTS.ALGORITHMS[algorithm]?.label || CONSTANTS.ALGORITHMS[CONSTANTS.DEFAULT_ALGORITHM].label;
     }
 
     getExpirationDisplayText(expiration) {

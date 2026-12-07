@@ -52,7 +52,7 @@
                 <div id="currentSettingsDisplay" class="current-settings" style="display: none;">
                     <h4>Current Settings:</h4>
                     <div class="settings-summary">
-                        <div><strong>Algorithm:</strong> <span id="currentAlgorithm">ECC (Curve25519)</span></div>
+                        <div><strong>Algorithm:</strong> <span id="currentAlgorithm">ECDSA P-384 (NIST P-384)</span></div>
                         <div><strong>Expiration:</strong> <span id="currentExpiration">2 years</span></div>
                         <div><strong>Usage:</strong> <span id="currentUsage">Sign, Encrypt, Certify</span></div>
                     </div>
@@ -203,10 +203,17 @@
                     <h4>Key Algorithm</h4>
                     <div class="radio-group">
                         <div class="radio-option">
-                            <input type="radio" id="algECC" name="algorithm" value="ecc" checked>
+                            <input type="radio" id="algECDSAP384" name="algorithm" value="ecdsa-p384" checked>
+                            <label for="algECDSAP384">
+                                <strong>ECDSA P-384 (NIST P-384)</strong> - High-security elliptic curve (Default)
+                                <div class="help-text">Recommended. Uses ECDSA P-384 for signing and ECDH P-384 for encryption.</div>
+                            </label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="algECC" name="algorithm" value="ecc">
                             <label for="algECC">
                                 <strong>ECC (Curve25519)</strong> - Modern, fast, and secure
-                                <div class="help-text">Recommended for most users. Provides excellent security with smaller key sizes.</div>
+                                <div class="help-text">Provides excellent security with smaller key sizes.</div>
                             </label>
                         </div>
                         <div class="radio-option">

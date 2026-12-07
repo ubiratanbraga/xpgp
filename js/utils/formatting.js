@@ -22,6 +22,10 @@ export const Formatting = {
         if (!algorithm) return 'Unknown';
         
         switch(algorithm.toLowerCase()) {
+            case 'ecdsa-p384':
+            case 'nistp384':
+            case 'p384':
+                return 'ECDSA P-384 (NIST P-384)';
             case 'ecc':
                 return 'ECC (Curve25519)';
             case 'rsa2048':
